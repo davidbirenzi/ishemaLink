@@ -1,0 +1,100 @@
+openapi: 3.0.0
+info:
+  title: IshemaLink API
+  description: Rwanda National Logistics Platform API
+  version: 1.0.0
+  contact:
+    email: api@ishemalink.rw
+
+servers:
+  - url: https://ishemalink.rw/api
+    description: Production server
+  - url: http://localhost:8000/api
+    description: Development server
+
+paths:
+  /shipments/create/:
+    post:
+      summary: Create a new shipment
+      tags: [Shipments]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                shipment_type:
+                  type: string
+                  enum: [DOMESTIC, INTERNATIONAL]
+                origin_district:
+                  type: string
+                destination_district:
+                  type: string
+                cargo_type:
+                  type: string
+                cargo_weight:
+                  type: number
+                cargo_value:
+                  type: number
+      responses:
+        '201':
+          description: Shipment created successfully
+        '400':
+          description: Invalid input
+
+  /payments/initiate/:
+    post:
+      summary: Initiate mobile money payment
+      tags: [Payments]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                shipment_id:
+                  type: integer
+                phone_number:
+                  type: string
+                provider:
+                  type: string
+                  enum: [MTN, AIRTEL]
+      responses:
+        '200':
+          description: Payment initiated
+
+  /tracking/{tracking_code}/live/:
+    get:
+      summary: Get live tracking information
+      tags: [Tracking]
+      parameters:
+        - name: tracking_code
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Tracking information
+        '404':
+          description: Shipment not found
+
+  /analytics/routes/top/:
+    get:
+      summary: Get top routes by volume
+      tags: [Analytics]
+      responses:
+        '200':
+          description: List of top routes
+
+components:
+  securitySchemes:
+    TokenAuth:
+      type: apiKey
+      in: header
+      name: Authorization
+
+security:
+  - TokenAuth: []
